@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Don Gabriel en 3D</title>
+<meta name="claude:search" content="Visor 3D interactivo de Don Gabriel, un profesor de Ética de cómic con cabeza de huevo, ojos saltones y sonrisa tenebrosa. Se elige entre cinco estilos artísticos (aventura pastel, cómic, vinilo, boli azul y consola retro) y cinco escenas animadas en un prado de fantasía o un pasillo de instituto, y se ajustan cabeza, ojos, sonrisa y sudor. Prueba de personaje para un cómic animado.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bangers&display=swap">
+<style>
+:root{color-scheme:light;--y:#ffcf33;--k:#17130f;--w:#fffdf4;--r:#d7332b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--y);color:var(--k);font:16px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#stage{position:relative;flex:1 1 0;min-height:240px;background:#17130f;border-bottom:4px solid var(--k);touch-action:none;cursor:grab;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:0;display:grid;place-content:center;color:var(--w);text-align:center;padding:24px}
+#say{position:absolute;top:14px;left:16px;max-width:min(62%,300px);margin:0;background:var(--w);border:3px solid var(--k);border-radius:22px;padding:9px 15px;font:22px/1.1 Bangers,Impact,sans-serif;letter-spacing:.02em;pointer-events:none}
+#say::after{content:"";position:absolute;left:62%;bottom:-17px;width:22px;height:17px;background:var(--k);clip-path:polygon(0 0,100% 0,85% 100%)}
+#zas{position:absolute;left:50%;top:56%;font:clamp(64px,17vw,130px)/1 Bangers,Impact,sans-serif;color:var(--y);-webkit-text-stroke:3px var(--k);paint-order:stroke fill;text-shadow:6px 6px 0 var(--r);transform:translate(-50%,-50%) rotate(-9deg) scale(0);pointer-events:none;padding:0 .1em}
+#pause{position:absolute;right:12px;bottom:12px;background:var(--w)}
+#panel{flex:none;padding:10px 16px 12px;display:grid;gap:8px;overflow-y:auto;max-height:52%}
+h1{margin:0;font:34px/1 Bangers,Impact,sans-serif;letter-spacing:.02em}
+fieldset{border:0;margin:0;padding:0}
+legend,label{font-weight:700;font-size:15px;padding:0}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:5px}
+button{font:700 15px/1.1 inherit;font-family:inherit;color:var(--k);background:var(--w);border:2px solid var(--k);border-radius:10px;min-height:44px;padding:4px 8px;cursor:pointer}
+.row button{padding:4px 2px}
+button[aria-pressed=true]{background:var(--k);color:var(--y)}
+:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+#styles,#acts{grid-template-columns:repeat(5,minmax(0,1fr))}#styles button,#acts button{font-size:14px;padding:4px 0}
+@media(max-width:400px){#styles,#acts{gap:4px}#styles button,#acts button{font-size:13px;letter-spacing:-.02em}}
+#sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px}
+#sl label{display:block}
+input[type=range]{display:block;width:100%;height:30px;margin:0;accent-color:var(--r)}
+#note{margin:0;font-size:15px}
+@media(max-width:679px){#note{display:none}h1{font-size:28px}#say{font-size:19px;max-width:58%}}
+@media(min-width:680px){
+ body{flex-direction:row}
+ #stage{border:0;border-right:4px solid var(--k)}
+ #panel{width:270px;max-height:none;align-content:start;gap:20px;padding:24px 20px}
+ h1{font-size:46px}#styles,#acts{grid-template-columns:repeat(2,minmax(0,1fr))}#sl{grid-template-columns:minmax(0,1fr);gap:8px}
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Don Gabriel en 3D. Arrastra para girar.">
+  <div id="msg">Don Gabriel está de camino…</div>
+  <p id="say" hidden></p>
+  <div id="zas" aria-hidden="true">¡ZAS!</div>
+  <button id="pause">Pausa</button>
+</main>
+<section id="panel">
+  <h1>Don Gabriel</h1>
+  <fieldset><legend>Estilo</legend><div class="row" id="styles"></div></fieldset>
+  <fieldset><legend>Escena</legend><div class="row" id="acts"></div></fieldset>
+  <div id="sl"></div>
+  <p id="note">Arrastra para girarlo. Rueda o pellizco para acercarte.</p>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="gabriel.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), T=window.THREE;
+const STYLES=[['adv','Aventura'],['comic','Cómic'],['vinyl','Vinilo'],['ink','Boli azul'],['retro','Consola']];
+const ACTS=[['clase','Leyendo'],['merienda','Merienda'],['acecha','Acecha'],['persigue','Persigue'],['sermon','Sermón']];
+const SL=[['head','Cabeza',.8,1.35,1.08],['eyes','Ojos saltones',.7,1.5,1.08],['smile','Sonrisa',.5,1.35,1.05],['sweat','Sudor',0,1,.6]];
+const LINES={
+ clase:['Shhh. Estoy en lo mejor del capítulo.','Mi taza no se toca. Mi taza no se mira.'],
+ merienda:['Con la mortadela no se juega.','Cinco minutos de recreo. Cinco.'],
+ acecha:['¿Alguien ha dicho… examen sorpresa?','Os oigo respirar desde aquí…'],
+ persigue:['¡Kant no corría, pero yo sí!','¡Volved, que falta el tema siete!'],
+ sermon:['¡La ética no se copia, se SUDA!','¿Y tú qué harías? ¡Razónamelo!']};
+const S={style:'adv',act:'clase',paused:matchMedia('(prefers-reduced-motion:reduce)').matches};
+SL.forEach(s=>S[s[0]]=s[4]);
+
+/* ---------- controles ---------- */
+const group=(id,list,key,fn)=>{
+  $(id).innerHTML=list.map(([k,n])=>`<button id="b-${k}" data-k="${k}">${n}</button>`).join('');
+  $(id).onclick=e=>{const k=e.target.dataset.k;if(k){S[key]=k;sync();fn()}};
+};
+$('sl').innerHTML=SL.map(([k,n,a,b])=>`<label for="s-${k}">${n}<input type="range" id="s-${k}" min="${a}" max="${b}" step="0.01"></label>`).join('');
+$('sl').oninput=e=>{S[e.target.id.slice(2)]=+e.target.value};
+const sync=()=>{
+  for(const [l,k] of [[STYLES,'style'],[ACTS,'act']])l.forEach(([v])=>$('b-'+v).setAttribute('aria-pressed',S[k]===v));
+  SL.forEach(([k])=>$('s-'+k).value=S[k]);
+  $('pause').textContent=S.paused?'Seguir':'Pausa';
+};
+
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const start=saved=>{
+if(saved&&saved.style)Object.assign(S,saved);
+window.claude?.hot?.snapshot(()=>({...S}));
+if(!T){$('msg').textContent='No se ha podido cargar el motor 3D. Recarga la página.';return}
+let R;
+try{R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})}
+catch(e){$('msg').textContent='Este navegador no tiene WebGL activado, así que no puedo enseñarte el 3D.';return}
+$('stage').prepend(R.domElement);$('msg').remove();
+const E=Gabriel(R,S),{POSE,smooth}=E;
+let dpr=1,rt=null,W=2,H=2;
+const size=()=>{const b=$('stage').getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(2,b.width*dpr|0);H=Math.max(2,b.height*dpr|0);
+  R.setPixelRatio(dpr);R.setSize(W/dpr,H/dpr,false);rt?.dispose();rt=E.target(W,H);v.aspect=W/H;apply(0);draw()};
+const v={t:0,run:0,yaw:0,pitch:0,zoom:1,aspect:1};let sceneT=0;
+const zas=$('zas'),say=$('say');
+const apply=dt=>{
+  const chase=v.chase=S.act==='persigue';v.noBook=S.act==='acecha';v.snack=S.act==='merienda';E.apply(POSE[S.act](sceneT),dt,v);
+  const c=sceneT%2.6,z=chase&&c>1.66&&c<2.15?Math.min(1,(c-1.66)*14)*(1-smooth(2.0,2.15,c)):0;zas.style.transform=`translate(-50%,-50%) rotate(-9deg) scale(${z})`;
+  const li=LINES[S.act],tx=li[Math.floor(sceneT/5)%li.length];if(say.textContent!==tx)say.textContent=tx;say.hidden=false;
+};
+const draw=()=>E.draw(rt,W,H,dpr);
+let last=0,acc=0;
+const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(S.paused&&!dirty)return;
+  /* el cómic va "a doses" (12 poses por segundo) para que parezca animación dibujada */
+  if(!S.paused){acc+=dt;const st=S.style==='comic'?1/15:S.style==='ink'?1/12:S.style==='adv'?1/24:0;if(acc<st&&!dirty)return;v.t+=acc;sceneT+=acc;E.time.value=v.t;apply(acc);acc=0}
+  else apply(dirty===2?9:0);
+  dirty=0;draw()};
+let dirty=2;
+
+group('styles',STYLES,'style',()=>{E.build();size();dirty=2});
+group('acts',ACTS,'act',()=>{sceneT=S.paused?1:0;v.yaw=v.pitch=0;v.zoom=1;dirty=2});
+$('sl').addEventListener('input',()=>{dirty=dirty||1});
+$('pause').onclick=()=>{S.paused=!S.paused;sync();dirty=1};
+const st=$('stage'),pt=new Map();let gap=0;
+st.addEventListener('pointerdown',e=>{if(e.target.id==='pause')return;pt.set(e.pointerId,[e.clientX,e.clientY]);st.setPointerCapture(e.pointerId);gap=0});
+st.addEventListener('pointermove',e=>{const a=pt.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];pt.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pt.size===1){v.yaw=clamp(v.yaw-dx*.007,-1.3,1.3);v.pitch=clamp(v.pitch-dy*.005,-.8,.4)}
+  else{const [p,q]=[...pt.values()],g=Math.hypot(p[0]-q[0],p[1]-q[1]);if(gap)v.zoom=clamp(v.zoom*gap/g,.45,1.3);gap=g}dirty=dirty||1});
+for(const n of ['pointerup','pointercancel'])st.addEventListener(n,e=>{pt.delete(e.pointerId);gap=0});
+st.addEventListener('wheel',e=>{e.preventDefault();v.zoom=clamp(v.zoom*Math.exp(e.deltaY*.001),.45,1.3);dirty=dirty||1},{passive:false});
+sync();E.build();if(S.paused)sceneT=1;
+const ro=new ResizeObserver(size);ro.observe(st);size();requestAnimationFrame(frame);
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

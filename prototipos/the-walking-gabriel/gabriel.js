@@ -1,97 +1,7 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Don Ovidio en 3D</title>
-<meta name="claude:search" content="Visor 3D interactivo de Don Ovidio, un profesor de Ética de cómic con cabeza de huevo, ojos saltones y sonrisa tenebrosa. Se elige entre cinco estilos artísticos (aventura pastel, cómic, vinilo, boli azul y consola retro) y cuatro escenas animadas en un prado de fantasía o un pasillo de instituto, y se ajustan cabeza, ojos, sonrisa y sudor. Prueba de personaje para un cómic animado.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bangers&display=swap">
-<style>
-:root{color-scheme:light;--y:#ffcf33;--k:#17130f;--w:#fffdf4;--r:#d7332b}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--y);color:var(--k);font:16px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-#stage{position:relative;flex:1 1 0;min-height:240px;background:#17130f;border-bottom:4px solid var(--k);touch-action:none;cursor:grab;overflow:hidden}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#msg{position:absolute;inset:0;display:grid;place-content:center;color:var(--w);text-align:center;padding:24px}
-#say{position:absolute;top:14px;left:16px;max-width:min(62%,300px);margin:0;background:var(--w);border:3px solid var(--k);border-radius:22px;padding:9px 15px;font:22px/1.1 Bangers,Impact,sans-serif;letter-spacing:.02em;pointer-events:none}
-#say::after{content:"";position:absolute;left:62%;bottom:-17px;width:22px;height:17px;background:var(--k);clip-path:polygon(0 0,100% 0,85% 100%)}
-#zas{position:absolute;left:50%;top:56%;font:clamp(64px,17vw,130px)/1 Bangers,Impact,sans-serif;color:var(--y);-webkit-text-stroke:3px var(--k);paint-order:stroke fill;text-shadow:6px 6px 0 var(--r);transform:translate(-50%,-50%) rotate(-9deg) scale(0);pointer-events:none;padding:0 .1em}
-#pause{position:absolute;right:12px;bottom:12px;background:var(--w)}
-#panel{flex:none;padding:10px 16px 12px;display:grid;gap:8px;overflow-y:auto;max-height:52%}
-h1{margin:0;font:34px/1 Bangers,Impact,sans-serif;letter-spacing:.02em}
-fieldset{border:0;margin:0;padding:0}
-legend,label{font-weight:700;font-size:15px;padding:0}
-.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:5px}
-button{font:700 15px/1.1 inherit;font-family:inherit;color:var(--k);background:var(--w);border:2px solid var(--k);border-radius:10px;min-height:44px;padding:4px 8px;cursor:pointer}
-.row button{padding:4px 2px}
-button[aria-pressed=true]{background:var(--k);color:var(--y)}
-:focus-visible{outline:3px solid var(--r);outline-offset:2px}
-#styles{grid-template-columns:repeat(5,minmax(0,1fr))}#styles button{font-size:14px;padding:4px 0}
-@media(max-width:400px){#styles{gap:4px}#styles button{font-size:13px;letter-spacing:-.02em}}
-#sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px}
-#sl label{display:block}
-input[type=range]{display:block;width:100%;height:30px;margin:0;accent-color:var(--r)}
-#note{margin:0;font-size:15px}
-@media(max-width:679px){#note{display:none}h1{font-size:28px}#say{font-size:19px;max-width:58%}}
-@media(min-width:680px){
- body{flex-direction:row}
- #stage{border:0;border-right:4px solid var(--k)}
- #panel{width:270px;max-height:none;align-content:start;gap:20px;padding:24px 20px}
- h1{font-size:46px}.row,#styles{grid-template-columns:repeat(2,minmax(0,1fr))}#sl{grid-template-columns:minmax(0,1fr);gap:8px}
-}
-</style>
-</head>
-<body>
-<main id="stage" aria-label="Don Ovidio en 3D. Arrastra para girar.">
-  <div id="msg">Don Ovidio está de camino…</div>
-  <p id="say" hidden></p>
-  <div id="zas" aria-hidden="true">¡ZAS!</div>
-  <button id="pause">Pausa</button>
-</main>
-<section id="panel">
-  <h1>Don Ovidio</h1>
-  <fieldset><legend>Estilo</legend><div class="row" id="styles"></div></fieldset>
-  <fieldset><legend>Escena</legend><div class="row" id="acts"></div></fieldset>
-  <div id="sl"></div>
-  <p id="note">Arrastra para girarlo. Rueda o pellizco para acercarte.</p>
-</section>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>
-{
-const $=i=>document.getElementById(i), T=window.THREE;
-const STYLES=[['adv','Aventura'],['comic','Cómic'],['vinyl','Vinilo'],['ink','Boli azul'],['retro','Consola']];
-const ACTS=[['clase','Leyendo'],['acecha','Acecha'],['persigue','Persigue'],['sermon','Sermón']];
-const SL=[['head','Cabeza',.8,1.35,1.08],['eyes','Ojos saltones',.7,1.5,1.08],['smile','Sonrisa',.5,1.35,1.05],['sweat','Sudor',0,1,.6]];
-const LINES={
- clase:['Shhh. Estoy en lo mejor del capítulo.','Mi taza no se toca. Mi taza no se mira.'],
- acecha:['¿Alguien ha dicho… examen sorpresa?','Os oigo respirar desde aquí…'],
- persigue:['¡Kant no corría, pero yo sí!','¡Volved, que falta el tema siete!'],
- sermon:['¡La ética no se copia, se SUDA!','¿Y tú qué harías? ¡Razónamelo!']};
-const S={style:'adv',act:'clase',paused:matchMedia('(prefers-reduced-motion:reduce)').matches};
-SL.forEach(s=>S[s[0]]=s[4]);
-
-/* ---------- controles ---------- */
-const group=(id,list,key,fn)=>{
-  $(id).innerHTML=list.map(([k,n])=>`<button id="b-${k}" data-k="${k}">${n}</button>`).join('');
-  $(id).onclick=e=>{const k=e.target.dataset.k;if(k){S[key]=k;sync();fn()}};
-};
-$('sl').innerHTML=SL.map(([k,n,a,b])=>`<label for="s-${k}">${n}<input type="range" id="s-${k}" min="${a}" max="${b}" step="0.01"></label>`).join('');
-$('sl').oninput=e=>{S[e.target.id.slice(2)]=+e.target.value};
-const sync=()=>{
-  for(const [l,k] of [[STYLES,'style'],[ACTS,'act']])l.forEach(([v])=>$('b-'+v).setAttribute('aria-pressed',S[k]===v));
-  SL.forEach(([k])=>$('s-'+k).value=S[k]);
-  $('pause').textContent=S.paused?'Seguir':'Pausa';
-};
-
-const start=saved=>{
-if(saved&&saved.style)Object.assign(S,saved);
-window.claude?.hot?.snapshot(()=>({...S}));
-if(!T){$('msg').textContent='No se ha podido cargar el motor 3D. Recarga la página.';return}
-let R;
-try{R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})}
-catch(e){$('msg').textContent='Este navegador no tiene WebGL activado, así que no puedo enseñarte el 3D.';return}
-$('stage').prepend(R.domElement);$('msg').remove();
+/* Motor de Don Gabriel: personaje, mundo, posturas y dibujado. Necesita three.js r160 (THREE global).
+   const E=Gabriel(renderer,ajustes); E.build(); E.apply(E.POSE.clase(t),dt,vista); E.draw(E.target(w,h),w,h) */
+window.Gabriel=(R,S)=>{
+const T=window.THREE,E={};
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 
 const V=(x,y,z)=>new T.Vector3(x,y,z), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), {sin,cos,PI,sqrt,abs,pow,max}=Math;
@@ -277,6 +187,7 @@ const build=()=>{
     if(!ink)mesh(new T.SphereGeometry(1.04,10,4,0,PI*2,0,.09),new T.MeshBasicMaterial({color:'#fff'}),l,{r:[PI/2-.2,-.0,-.0],flat:1}).rotation.z=.2;
     e.userData.up=mesh(new T.SphereGeometry(1.07,seg(28),seg(14),0,PI*2,0,PI/2),skin,e);
     e.userData.dn=mesh(new T.SphereGeometry(1.06,seg(28),seg(14),0,PI*2,PI/2,PI/2),skin,e);return e});
+  mesh(new T.SphereGeometry(.066,seg(18),seg(12)),mat(adv?'#8a4a3a':'#5a2c1e',{solid:1}),hd,{p:surf(0,.93,.012).toArray(),s:[1,1,.75],flat:1}); /* lunar */
   C.brow=[-1,1].map(s=>tube(8,t=>.02+.035*sin(PI*t),mat('#4b3428',{solid:1}),hd,{flat:1}));
   C.bag=[-1,1].map(s=>tube(8,t=>.004+.016*sin(PI*t),skin2,hd,{flat:1}));
   C.cheek=[-1,1].map(s=>tube(8,t=>.004+.018*sin(PI*t),skin2,hd,{flat:1}));
@@ -309,12 +220,19 @@ const build=()=>{
     mesh(new T.BoxGeometry(.8,1.08,.13),mat('#fbf0cf'),h,{p:[s*.41,0,-.09]});return h});
   C.spine=mesh(new T.CylinderGeometry(.06,.06,1.16,seg(12)),mat('#8e1b15'),book);
 
+  /* bocadillo de mortadela */
+  const sn=C.snack=new T.Group();root.add(sn);const bread=mat('#e3a34f'),crumb=mat('#fff0cc'),mort=mat('#f58fa3'),
+    mortF=mat(0,{map:tex(128,128,(g,w,h,ink)=>{g.fillStyle=ink?'#030305':'#f9a5b4';g.fillRect(0,0,w,h);for(let i=0;i<22;i++){g.fillStyle=ink?INK:i%4?'#fff1ee':'#86b04e';g.beginPath();g.arc((i*47)%w,(i*83)%h,i%4?6:5,0,7);g.fill()}})});
+  for(const q of [1,-1]){mesh(new T.CapsuleGeometry(.17,.42,8,seg(20)),bread,sn,{p:[0,q*.1,0],r:[0,0,PI/2],s:[.62,1,1]});mesh(new T.BoxGeometry(.5,.03,.33),crumb,sn,{p:[0,q*.05,0],flat:1})}
+  for(let i=0;i<4;i++)mesh(new T.CylinderGeometry(.18,.18,.028,seg(24)),[mort,mortF,mortF],sn,{p:[-.24+i*.16,.012*(i%2?1:-1),.1],r:[.32+.12*(i%2),0,(i%2?.1:-.1)]});
+
   /* sudor */
   const dg=new T.SphereGeometry(1,seg(14),seg(12)),dp=dg.attributes.position;
   for(let i=0;i<dp.count;i++){const y=dp.getY(i);if(y>0){const k=1-.75*y*y;dp.setXYZ(i,dp.getX(i)*k,y*1.7,dp.getZ(i)*k)}}dg.computeVertexNormals();
   const dm=S.style==='vinyl'?new T.MeshPhysicalMaterial({color:'#dff4ff',roughness:.02,transparent:true,opacity:.72,clearcoat:1,envMap:envTex,envMapIntensity:1.6}):mat('#8fdcff',{gloss:1});
   drops=Array.from({length:26},(_,i)=>{const m=mesh(dg,dm,i<15?hd:root);m.castShadow=false;const r=n=>{const x=sin(i*12.9898+n*78.233)*43758.5;return x-Math.floor(x)};
     m.userData={i,r,ph:r(1),sp:.1+.12*r(2),az:(r(3)*2-1)*1.5,sz:.03+.028*r(4)};return m});
+  E.onBuild?.(world,{mesh,tube,bez,mat,V,T});
   R.shadowMap.enabled=!ink;
 };
 
@@ -327,6 +245,10 @@ const POSE={
   p.bob=[sin(t*1.7)*.02];p.rh=[-.62,1.72,1.0];p.re=[-1.05,1.45,.3];p.bp=[.12,.42,.16];p.br=[-.42,.18,.04];p.bo=[.38];
   p.lh=[.98-.42*sip,1.8+.98*sip,.85+.45*sip];p.le=[1.1+.25*sip,1.35+.1*sip,.35];p.mug=[-.75*sip,-.2,.5*sip];
   p.hr=[.13-.15*peek-.2*sip,-.1+.14*peek,.03*sin(t*.8)];p.look=[-.12+.16*sin(t*2.4)*(1-peek)*(1-sip),-.5*(1-peek)*(1-sip)];p.lid=[.35*(1-peek)+.25*sip];p.brow=[.5*peek];p.sm=[.82+.3*peek];return p},
+ merienda(t){const p=base(),c=t%5,b=smooth(.5,1.1,c)*(1-smooth(1.8,2.3,c)),ch=smooth(1.9,2.2,c)*(1-smooth(4.3,4.6,c));
+  p.bob=[sin(t*1.7)*.02];p.rh=[-.95+.43*b,1.85+.86*b,1.0+.36*b];p.re=[-1.15-.1*b,1.4,.35];p.lh=[1.0,1.75,.85];p.le=[1.1,1.35,.35];
+  p.hr=[.1*b,-.08+.06*sin(t*.8),.05*sin(t*1.1)];p.look=[-.1*(1-b),-.45*(1-ch)*(1-b)-.35*b];p.lid=[.45*ch+.1];p.brow=[.6*ch];p.sm=[.95-.1*ch];
+  p.open=[.75*b*(1-smooth(1.25,1.45,c))+.16*ch*(.5+.5*sin(t*13))];return p},
  acecha(t){const p=base(),c=t%8,z=smooth(0,6,c);
   p.root=[1.5,0,-.35];p.rot=[0,-.1,.36+.03*sin(t*.9)];p.hr=[.06,-.08,.1+.2*smooth(3,3.5,c)];p.pil=[1.95];
   p.rh=[.42,1.95,1.62];p.re=[-.75,1.35,1.5];p.lh=[.8,1.7,.3];p.look=[-.02+.02*sin(t*9),-.02];p.lid=[-.1];p.low=[.2];p.brow=[-.7];p.sm=[1.02+.24*z];p.open=[.12*smooth(5,6,c)];
@@ -344,7 +266,7 @@ const POSE={
   p.look=[.18*sin(t*1.05),.05];p.lid=[.12-.3*h];p.brow=[.9*g];p.open=[talk*(.15+.55*abs(sin(t*8.3)*sin(t*3.1)))];p.sm=[.95];p.cam=[-1.5,2.7,9.6];return p}};
 
 /* ---------- posproceso ---------- */
-const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}), rtLow=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+const target=(w,h)=>{const low=S.style==='retro';return new T.WebGLRenderTarget(low?max(2,250*w/h|0):w,low?250:h,{type:T.HalfFloatType,samples:low?0:4,minFilter:low?T.NearestFilter:T.LinearFilter,magFilter:low?T.NearestFilter:T.LinearFilter})};
 const post=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{m:{value:null},mode:{value:0},res:{value:new T.Vector2()},px:{value:1}},
  vertexShader:`varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`uniform sampler2D m;uniform int mode;uniform vec2 res;uniform float px;varying vec2 u;
@@ -359,17 +281,13 @@ const post=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{m:{v
   else c=srgb(c);
   gl_FragColor=vec4(c,1.);}`});
 const quad=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);{const q=new T.Mesh(new T.PlaneGeometry(2,2),post);q.frustumCulled=false;quad.add(q)}
-let dpr=1;
-const size=()=>{const b=$('stage').getBoundingClientRect(),w=max(2,b.width),h=max(2,b.height);dpr=Math.min(devicePixelRatio||1,2);
-  R.setPixelRatio(dpr);R.setSize(w,h,false);rt.setSize(w*dpr|0,h*dpr|0);const k=250/h;rtLow.setSize(max(2,w*k|0),250);cam.aspect=w/h;cam.updateProjectionMatrix();draw()};
-
 /* ---------- bucle ---------- */
-let cur=null,t=0,run=0,yaw=0,pitch=0,zoom=1,sceneT=0;
-const zas=$('zas'),say=$('say');
-const apply=dt=>{
-  const goal=POSE[S.act](sceneT),k=cur?1-Math.exp(-dt*(S.act==='persigue'?26:11)):1;
-  if(!cur)cur=goal;else for(const n in goal)goal[n].forEach((v,i)=>cur[n][i]+=(v-cur[n][i])*k);
-  const p=cur,{root,body,head,hd}=C;
+/* v: estado de una vista {cur,t,run,speed,chase,yaw,pitch,zoom,aspect,mugAt,sky,fog}. Cada viñeta tiene la suya. */
+const inv=new T.Quaternion(), eul=new T.Euler();
+const apply=(goal,dt,v)=>{
+  const t=v.t,chase=v.chase,k=v.cur?1-Math.exp(-dt*(chase?26:11)):1;
+  if(!v.cur)v.cur=goal;else for(const n in goal)goal[n].forEach((x,i)=>v.cur[n][i]+=(x-v.cur[n][i])*k);
+  const p=v.cur,{root,body,head,hd}=C;
   root.position.set(...p.root);root.rotation.set(...p.rot);const b=p.bob[0];
   body.position.y=b;pillar.position.set(p.pil[0],0,.55);pillar.visible=p.pil[0]<5;
   const up=(a)=>V(a[0],a[1]+b,a[2]);
@@ -382,7 +300,9 @@ const apply=dt=>{
     C.limb[n].set(bez(hip,V(s*.42,(hip.y+ft.y)/2+.12,max(hip.z,ft.z)+.22),ft));C.foot[n].position.set(f[0],f[1],f[2]);C.foot[n].rotation.set(p.ft[i],s*.22,0)}
   const la=C.hand.la,ra=C.hand.ra,g1=V(0,-.16,0).applyQuaternion(la.quaternion),g2=V(0,-.16,0).applyQuaternion(ra.quaternion);
   C.mug.position.copy(la.position).add(g1).add(V(-.3*cos(p.mug[2]),.02-.3*sin(p.mug[2]),.05));C.mug.rotation.set(...p.mug);
-  C.book.position.copy(ra.position).add(g2).add(V(...p.bp));C.book.rotation.set(...p.br);C.book.visible=S.act!=='acecha';C.half[0].rotation.y=-p.bo[0];C.half[1].rotation.y=p.bo[0];const th=.15*sin(p.bo[0]);C.half[0].position.x=-th;C.half[1].position.x=th;C.spine.scale.x=1+th*17;
+  C.book.position.copy(ra.position).add(g2).add(V(...p.bp));C.book.rotation.set(...p.br);C.book.visible=!v.noBook&&!v.snack;C.snack.visible=!!v.snack;C.snack.position.copy(ra.position).add(g2).add(V(.2,.06,.14));C.snack.rotation.set(.3,.25,.1);
+  if(v.mugAt){const [x,y,z,rx=0,ry=0,rz=0]=v.mugAt;root.updateMatrixWorld();C.mug.position.copy(root.worldToLocal(V(x,y,z)));C.mug.quaternion.setFromEuler(eul.set(rx,ry,rz)).premultiply(inv.copy(root.quaternion).invert())}
+ C.half[0].rotation.y=-p.bo[0];C.half[1].rotation.y=p.bo[0];const th=.15*sin(p.bo[0]);C.half[0].position.x=-th;C.half[1].position.x=th;C.spine.scale.x=1+th*17;
   const bl=t%3.7<.13||(t%7.4>3.95&&t%7.4<4.06)?1:0,ES=S.eyes;
   C.eye.forEach(e=>{const s=e.userData.s,x=s*.375,y=.27,q=surf(x,y);e.position.set(x*(.9+.1*ES),y,q.z-.1+.07*(ES-1));e.scale.set(.285*ES,.41*ES,.29*ES);e.rotation.z=-s*.05;
     e.userData.look.rotation.set(-p.look[1]*.9,p.look[0]-s*.06,0);
@@ -391,51 +311,24 @@ const apply=dt=>{
   C.bag.forEach((m,i)=>{const s=i?1:-1;m.set(q=>{const a=(q-.5)*1.9;return surf(s*.375+sin(a)*.3*ES,.27-cos(a)*.46*ES,.008)})});
   C.mouth(S.smile*p.sm[0],clamp(p.open[0],0,1));
   /* sudor */
-  const n=S.sweat,chase=S.act==='persigue';
-  drops.forEach(m=>{const u=m.userData,on=u.i<15?u.i/15<n:(chase&&(u.i-15)/11<n);m.visible=on;if(!on)return;
+  const n=S.sweat;
+  drops.forEach(m=>{const u=m.userData,on=u.i<15?u.i/15<n:(chase&&(u.i-15)/11<n);m.visible=!!on;if(!on)return;
     if(u.i<15){const f=(u.ph+t*u.sp*(.5+n))%1,th=.42+1.75*pow(f,1.4),fz=max(.001,Math.min(f*8,(1-f)*8,1)),az=u.az+(u.az>0?.12:-.12)*f,q=onHead(th,az,1.015);
       m.position.copy(q);m.scale.setScalar(u.sz*fz*(.8+.7*n));m.rotation.set(0,az,0);
       if(q.z>.3&&abs(q.x)<.72&&q.y<.75&&q.y>-1.05)m.position.z-=.3}
     else{const f=(u.ph*3+t*1.5)%1,a=u.r(5)*PI*2;m.position.set(cos(a)*(.7+1.5*f),4.2+sin(a)*.4+1.6*f-2.6*f*f,.2-2.2*f+sin(a)*.4);m.scale.setScalar(u.sz*1.7*(1-f*.6));m.rotation.z=-cos(a)*(.6+f)}});
   /* pasillo, cámara y luz */
-  if(chase)run+=dt*9.5;
+  if(chase)v.run=(v.run||0)+dt*9.5;const run=v.run||0;
+  if(v.sky){scene.background.set(v.sky);scene.fog.color.set(v.fog||v.sky)}
   hall.children.forEach(g=>{const L=STEP*MODS;g.position.z=9-((((g.userData.i*STEP-(-run))%L)+L)%L)+0});
   C.floor.material.map.offset.y=(run/ (72/32))%1;
   const L=p.light[0];key.intensity=2.5*L*(S.style==='vinyl'?.85:1);hemi.intensity=(S.style==='vinyl'?.75:1.5)*(.35+.65*L);rim.intensity=1+1.6*(1-L);
-  const fit=max(1.04,.8/cam.aspect),tg=V(...p.tgt),o=V(...p.cam).sub(tg).multiplyScalar(fit*zoom),sp=new T.Spherical().setFromVector3(o);
-  sp.theta+=yaw;sp.phi=clamp(sp.phi+pitch,.5,1.75);cam.position.setFromSpherical(sp).add(tg);cam.position.y=max(.35,cam.position.y);
+  const fit=v.fit||max(1.04,.8/v.aspect),tg=V(...p.tgt),o=V(...p.cam).sub(tg).multiplyScalar(fit*(v.zoom||1)),sp=new T.Spherical().setFromVector3(o);
+  cam.aspect=v.aspect;cam.updateProjectionMatrix();sp.theta+=v.yaw||0;sp.phi=clamp(sp.phi+(v.pitch||0),.5,1.75);cam.position.setFromSpherical(sp).add(tg);cam.position.y=max(.35,cam.position.y);
   cam.position.x=clamp(cam.position.x,-3.5,3.9);cam.lookAt(tg);
-  const c=sceneT%2.6,z=chase&&c>1.66&&c<2.15?min1((c-1.66)*14)*(1-smooth(2.0,2.15,c)):0;zas.style.transform=`translate(-50%,-50%) rotate(-9deg) scale(${z})`;
-  const li=LINES[S.act],tx=li[Math.floor(sceneT/5)%li.length];if(say.textContent!==tx)say.textContent=tx;say.hidden=false;
 };
 const MODE={adv:4,comic:1,vinyl:0,ink:2,retro:3};
-const draw=()=>{if(!cur)return;const low=S.style==='retro',r=low?rtLow:rt;R.setRenderTarget(r);R.render(scene,cam);R.setRenderTarget(null);
-  post.uniforms.m.value=r.texture;post.uniforms.mode.value=MODE[S.style];post.uniforms.res.value.set(r.width,r.height);post.uniforms.px.value=dpr;R.render(quad,qc)};
-let last=0,acc=0;
-const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(S.paused&&!dirty)return;
-  /* el cómic va "a doses" (12 poses por segundo) para que parezca animación dibujada */
-  if(!S.paused){acc+=dt;const st=S.style==='comic'?1/15:S.style==='ink'?1/12:S.style==='adv'?1/24:0;if(acc<st&&!dirty)return;t+=acc;sceneT+=acc;time.value=t;apply(acc);acc=0}
-  else apply(dirty===2?9:0);
-  dirty=0;draw()};
-let dirty=2;
-
-group('styles',STYLES,'style',()=>{build();dirty=2});
-group('acts',ACTS,'act',()=>{sceneT=S.paused?1:0;yaw=pitch=0;zoom=1;dirty=2});
-$('sl').addEventListener('input',()=>{dirty=dirty||1});
-$('pause').onclick=()=>{S.paused=!S.paused;sync();dirty=1};
-const st=$('stage'),pt=new Map();let gap=0;
-st.addEventListener('pointerdown',e=>{if(e.target.id==='pause')return;pt.set(e.pointerId,[e.clientX,e.clientY]);st.setPointerCapture(e.pointerId);gap=0});
-st.addEventListener('pointermove',e=>{const a=pt.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];pt.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pt.size===1){yaw=clamp(yaw-dx*.007,-1.3,1.3);pitch=clamp(pitch-dy*.005,-.8,.4)}
-  else{const [p,q]=[...pt.values()],g=Math.hypot(p[0]-q[0],p[1]-q[1]);if(gap)zoom=clamp(zoom*gap/g,.45,1.3);gap=g}dirty=dirty||1});
-for(const n of ['pointerup','pointercancel'])st.addEventListener(n,e=>{pt.delete(e.pointerId);gap=0});
-st.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(e.deltaY*.001),.45,1.3);dirty=dirty||1},{passive:false});
-sync();build();if(S.paused)sceneT=1;apply(0);
-const ro=new ResizeObserver(size);ro.observe(st);size();requestAnimationFrame(frame);
+const draw=(rt,w,h,dpr=1)=>{R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(null);R.setViewport(0,0,w/dpr,h/dpr);
+  const u=post.uniforms;u.m.value=rt.texture;u.mode.value=MODE[S.style];u.res.value.set(rt.width,rt.height);u.px.value=dpr;R.render(quad,qc)};
+return Object.assign(E,{build,apply,draw,target,time,POSE,base,smooth,T,V});
 };
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
-</script>
-</body>
-</html>

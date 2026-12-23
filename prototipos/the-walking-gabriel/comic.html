@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Walking Gabriel</title>
+<meta name="claude:search" content="The Walking Gabriel, capítulo 1: página de cómic animado en 3D con cuatro viñetas: Don Gabriel, un profesor de Ética con cabeza de huevo y sonrisa tenebrosa, descubre que una goma y un lápiz le han quitado la taza. Colores pastel de dibujos animados de fantasía, bocadillos y onomatopeyas. Se lee de arriba abajo y las viñetas se mueven solas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bangers&display=swap">
+<style>
+:root{color-scheme:light;--k:#1b1210;--w:#fffdf4;--y:#ffd84a;--r:#e0433a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#b46fc9;color:var(--k);font:16px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{margin:0;font:clamp(32px,6vw,52px)/1 Bangers,Impact,sans-serif;letter-spacing:.02em;color:var(--w)}
+header p{margin:4px 0 0;color:var(--w);font-size:18px;font-weight:700}
+button{font:700 16px/1 inherit;font-family:inherit;color:var(--k);background:var(--y);border:3px solid var(--k);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+#page{display:grid;gap:12px}
+figure{position:relative;margin:0;aspect-ratio:1/1.02;border:4px solid var(--k);background:#a5e3f0;overflow:hidden;container-type:inline-size}
+figure canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+figure>:not(canvas){position:absolute;z-index:1;margin:0}
+.cap{left:0;top:0;background:var(--y);border:solid var(--k);border-width:0 3px 3px 0;padding:6px 12px;font-weight:700;font-size:clamp(14px,3.3cqw,17px)}
+.b{background:var(--w);border:3px solid var(--k);border-radius:24px;padding:.45em .75em;font:clamp(17px,5cqw,27px)/1.08 Bangers,Impact,sans-serif;letter-spacing:.025em;text-align:center;text-wrap:balance}
+.b svg{position:absolute;width:26px;height:26px;left:var(--t,50%);top:calc(100% - 1px);overflow:visible}
+.b.up svg{top:auto;bottom:calc(100% - 1px);transform:scaleY(-1)}
+.b.flip svg{scale:-1 1}
+.b path{fill:var(--w);stroke:var(--k);stroke-width:3}
+.b.s{font-size:clamp(15px,4.2cqw,22px)}
+.b.yell{border-radius:10px;background:var(--y);rotate:-3deg}.b.yell path{fill:var(--y)}
+.fx{font:17cqw/1 Bangers,Impact,sans-serif;color:var(--y);-webkit-text-stroke:3px var(--k);paint-order:stroke fill;text-shadow:5px 5px 0 var(--r);pointer-events:none}
+.speed{inset:0;background:repeating-conic-gradient(from 3deg at 50% 46%,#fff 0 .8deg,transparent .8deg 6deg,#fff 6deg 6.5deg,transparent 6.5deg 15deg);-webkit-mask:radial-gradient(circle at 50% 46%,transparent 46%,#000 78%);mask:radial-gradient(circle at 50% 46%,transparent 46%,#000 78%);opacity:.85;pointer-events:none}
+#err{background:var(--w);padding:14px;border:3px solid var(--k)}
+@media(min-width:640px){#page{grid-template-columns:repeat(12,minmax(0,1fr))}figure{aspect-ratio:auto;height:clamp(330px,46vw,520px)}
+ #p1,#p4{grid-column:span 7}#p2,#p3{grid-column:span 5}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>The Walking Gabriel</h1><p>Capítulo 1: La taza</p></div><button id="pause">Pausa</button></header>
+<p id="err" hidden></p>
+<div id="page">
+<figure id="p1" aria-label="Don Gabriel lee tranquilo en el prado. Una goma y un lápiz espían su taza detrás de un arbusto.">
+  <p class="cap">Prado de Ética, 8:05 de la mañana</p>
+  <p class="b flip" style="left:43%;top:13%;max-width:36%;--t:10%">Qué paz. Qué silencio.</p>
+  <p class="b s flip" style="right:3%;top:41%;max-width:38%;--t:26%">Solo un sorbito…</p>
+</figure>
+<figure id="p2" aria-label="El lápiz bebe de la taza. Don Gabriel asoma sonriendo detrás de un árbol.">
+  <p class="b" style="left:4%;top:4%;max-width:52%;--t:62%">¿Eso que bebes… es MI taza?</p>
+  <p class="b s up" style="left:5%;bottom:3%;max-width:48%;--t:24%">No te gires. No te gires.</p>
+</figure>
+<figure id="p3" aria-label="Don Gabriel persigue a la goma y al lápiz con el libro de Ética en alto.">
+  <div class="speed"></div>
+  <p class="b yell" style="right:3%;top:4%;max-width:50%;--t:22%">¡Kant no corría, pero yo sí!</p>
+  <p class="fx" id="zas" style="left:3%;top:6%;rotate:-10deg">¡ZAS!</p>
+  <p class="b s up" style="right:4%;bottom:3%;max-width:46%;--t:40%">¡Era descafeinado!</p>
+</figure>
+<figure id="p4" aria-label="Don Gabriel alterna su taza con un bocadillo de mortadela. La goma y el lápiz leen sentados, cada uno con un chichón.">
+  <p class="b" style="left:3%;top:4%;max-width:36%;--t:78%">Tema siete. En voz alta.</p>
+  <p class="b s flip" style="right:3%;top:43%;max-width:36%;--t:44%">Prefería el librazo.</p>
+</figure>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="gabriel.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), {sin,cos,abs,max,min,PI}=Math;
+document.querySelectorAll('.b').forEach(b=>b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 -1 L22 25 L20 -1"/></svg>'));
+let paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fail=m=>{$('err').textContent=m;$('err').hidden=false};
+const start=()=>{
+if(!window.THREE||!window.Gabriel)return fail('No se ha podido cargar el motor 3D. Recarga la página.');
+const T=THREE,S={style:'adv',head:1.08,eyes:1.08,smile:1.05,sweat:.6};
+let R;try{R=new T.WebGLRenderer({antialias:false})}catch(e){return fail('Este navegador no tiene WebGL activado, así que no puedo enseñarte las viñetas.')}
+const E=Gabriel(R,S),{POSE,smooth,V}=E,X={};
+
+/* ---------- alumnos y atrezo ---------- */
+E.onBuild=(world,{mesh,tube,bez,mat})=>{
+  const dark=mat('#2a1a1c'),mouthM=mat('#7a2338'),tongue=mat('#ff8fa0'),cover=mat('#3f9fd0'),page=mat('#fff8e0');
+  const kid=(k,skin,limb)=>{const g=new T.Group(),b=new T.Group();world.add(g);g.add(b);const lm=mat(limb),o={g,b};
+    if(k==='goma'){const sh=new T.Shape(),w=.44,h=.52,r=.16;sh.moveTo(-w+r,-h);sh.lineTo(w-r,-h);sh.quadraticCurveTo(w,-h,w,-h+r);sh.lineTo(w,h-r);sh.quadraticCurveTo(w,h,w-r,h);sh.lineTo(-w+r,h);sh.quadraticCurveTo(-w,h,-w,h-r);sh.lineTo(-w,-h+r);sh.quadraticCurveTo(-w,-h,-w+r,-h);
+      mesh(new T.ExtrudeGeometry(sh,{depth:.34,bevelSize:.06,bevelThickness:.06,bevelSegments:4,curveSegments:10}),mat(skin),b,{p:[0,1.02,-.17]});
+      mesh(new T.BoxGeometry(1.06,.42,.52),mat('#5aa9e6'),b,{p:[0,.68,0]});o.top=1.6;o.f=.25;o.fy=1.2}
+    else{mesh(new T.CylinderGeometry(.33,.33,1.25,6),mat(skin),b,{p:[0,1.2,0],r:[0,PI/6,0]});mesh(new T.CylinderGeometry(.12,.33,.42,6),mat('#ffe3bd'),b,{p:[0,2.03,0],r:[0,PI/6,0]});mesh(new T.ConeGeometry(.125,.2,6),dark,b,{p:[0,2.33,0],r:[0,PI/6,0]});
+      mesh(new T.CylinderGeometry(.35,.35,.14,18),mat('#c9d3da'),b,{p:[0,.6,0]});mesh(new T.CylinderGeometry(.33,.3,.2,18),mat('#ff9ec4'),b,{p:[0,.44,0]});o.top=2.3;o.f=.31;o.fy=1.4}
+    o.eye=[-1,1].map(s=>mesh(new T.SphereGeometry(.052,14,10),dark,b,{p:[s*.155,o.fy,o.f],s:[1,1.3,.6],flat:1}));
+    o.brow=[-1,1].map(s=>mesh(new T.CapsuleGeometry(.016,.1,3,8),dark,b,{p:[s*.16,o.fy+.15,o.f+.01],r:[0,0,PI/2],flat:1}));
+    o.m=mesh(new T.SphereGeometry(.13,20,14),mouthM,b,{p:[0,o.fy-.2,o.f-.01],flat:1});o.tg=mesh(new T.SphereGeometry(.07,14,10),tongue,b,{p:[0,o.fy-.25,o.f+.015],flat:1});
+    o.arm=[0,1].map(()=>tube(12,.05,lm,g));o.leg=[0,1].map(()=>tube(12,.055,lm,g));
+    o.hand=[0,1].map(()=>mesh(new T.SphereGeometry(.095,16,12),lm,g));o.foot=[0,1].map(()=>mesh(new T.SphereGeometry(.13,16,12),mat('#6b4a8a'),g,{s:[.85,.6,1.4]}));
+    o.bump=mesh(new T.SphereGeometry(.2,20,14),mat('#ff7d8d'),b,{p:[k==='goma'?.12:0,o.top+(k==='goma'?.08:.02),0],s:[1,1.15,1]});
+    o.stars=[0,1,2].map(()=>mesh(new T.OctahedronGeometry(.085),mat('#ffe14d'),g));
+    const bk=o.book=new T.Group();g.add(bk);for(const s of [-1,1]){mesh(new T.BoxGeometry(.42,.55,.04),cover,bk,{p:[s*.2,0,s?.04:0],r:[0,s*.35,0]});mesh(new T.BoxGeometry(.38,.5,.05),page,bk,{p:[s*.2,0,-.01],r:[0,s*.35,0]})}
+    /* q: x,z,y,ry,rx,rz, lh,rh,lf,rf, open, brow, eyes, book, hurt */
+    o.pose=(q,t)=>{g.position.set(q.x,q.y||0,q.z);g.rotation.set(0,q.ry||0,0);b.rotation.set(q.rx||0,0,q.rz||0);
+      const pt=(x,y,z)=>V(x,y,z).applyEuler(b.rotation),P=a=>V(...a);
+      [q.rh,q.lh].forEach((h,i)=>{const s=i?1:-1,a=pt(s*(k==='goma'?.47:.31),.98,.05),c=P(h);o.arm[i].set(bez(a,V((a.x+c.x)/2+s*.22,min(a.y,c.y)-.12,(a.z+c.z)/2),c));o.hand[i].position.copy(c)});
+      [q.rf||[-.2,.08,.05],q.lf||[.2,.08,.05]].forEach((h,i)=>{const s=i?1:-1,a=pt(s*.17,.42,0),c=P(h);o.leg[i].set(bez(a,V(s*.3,(a.y+c.y)/2+.08,max(a.z,c.z)+.12),c));o.foot[i].position.set(c.x,c.y,c.z+.06)});
+      const e=q.eyes||1,bl=t%3.1<.12?.12:1;o.eye.forEach(m=>m.scale.set(e,1.3*e*bl,.6));o.brow.forEach((m,i)=>{m.position.y=o.fy+.12+.06*e;m.rotation.z=PI/2+(i?-1:1)*(q.brow||0)});
+      const op=q.open||0;o.m.scale.set(.75+.25*op,.12+1.05*op,.35);o.tg.visible=op>.35;o.tg.position.y=o.fy-.2-.06*op;o.tg.scale.set(1,.6*op,.4);
+      o.bump.visible=!!q.hurt;o.stars.forEach((m,i)=>{m.visible=!!q.hurt;const a=t*2.6+i*2.09;m.position.set(cos(a)*.5,o.top+.38+.05*sin(a*2),sin(a)*.4);m.rotation.y=t*3});
+      bk.visible=!!q.book;if(q.book){bk.position.set(0,.72,.62);bk.rotation.set(-.5,0,0)}};
+    return o};
+  X.goma=kid('goma','#fff3f0','#ff9ec4');X.lapiz=kid('lapiz','#ffd84a','#f0a93a');
+  const st=X.stump=new T.Group();world.add(st);mesh(new T.CylinderGeometry(.5,.62,1.15,26),mat('#c98a6b'),st,{p:[0,.57,0]});mesh(new T.CylinderGeometry(.46,.46,.03,26),mat('#ffe0b0'),st,{p:[0,1.16,0],flat:1});mesh(new T.TorusGeometry(.26,.018,6,26),mat('#c98a6b'),st,{p:[0,1.18,0],r:[PI/2,0,0],flat:1});
+  const bu=X.bush=new T.Group();world.add(bu);for(const [x,y,r] of [[-.62,.3,.55],[.05,.42,.72],[.78,.3,.58]])mesh(new T.SphereGeometry(r,24,18),mat('#6cc98a'),bu,{p:[x,y,0],s:[1,.95,.7]});
+  for(const [x,y] of [[-.5,.5],[.15,.75],[.8,.45],[.35,.2]])mesh(new T.SphereGeometry(.07,12,10),mat('#ff9ec4'),bu,{p:[x,y,.45],s:[1,1,.6],flat:1});
+};
+E.build();
+
+/* ---------- guion: una función por viñeta ---------- */
+const hide=()=>{X.stump.visible=X.bush.visible=false};
+const PAGE=[
+{id:'p1',t:1,v:{},f(t,v){hide();const c=t%6,p=POSE.clase(t%2.4),near=smooth(1,2.4,c)*(1-smooth(4.6,5.2,c));
+  Object.assign(p,{root:[-1.15,0,0],rot:[0,.12,0],lh:[.62,1.72,1.0],le:[1.05,1.45,.3],mug:[0,0,0],lid:[.35],brow:[0],look:[-.1+.16*sin(t*2.2),-.72],sm:[.85],cam:[.2,3.1,10.2],tgt:[.45,2.95,0]});
+  X.stump.visible=X.bush.visible=true;X.stump.position.set(.95,0,.7);X.bush.position.set(2.35,0,1.75);v.mugAt=[.95,1.43,.7,0,-.5,0];
+  X.lapiz.pose({x:2.0,z:.95,ry:-.35,rz:.12,y:-.05,lh:[.5,.7,.3],rh:[-.45-.32*near,1.05+.25*near,.15],open:.12,brow:.35,eyes:1.1},t);
+  X.goma.pose({x:2.85,z:1.0,ry:-.35,y:-.02+.05*abs(sin(t*3)),lh:[.35,1.25,.4],rh:[-.3,1.0,.45],open:.3,brow:-.45,eyes:1.2},t+1);return p}},
+{id:'p2',t:3.6,v:{sky:'#c9b2ee',fog:'#dccdf5'},f(t,v){hide();const p=POSE.acecha(t),sh=.012*sin(t*40),dr=.5+.5*sin(t*2);
+  Object.assign(p,{root:[1.55,0,-.35],pil:[2.0],look:[-.32,-.38],light:[.85],cam:[-.3,2.5,9.3-.9*smooth(0,6,t%8)],tgt:[.05,2.55,0]});
+  v.mugAt=[-.62+sh,1.42+.05*dr,2.42,-.35-.15*dr,-.5,.25];
+  X.lapiz.pose({x:-.72+sh,z:1.85,ry:.1,lh:[.36,1.38,.62],rh:[-.2,1.25,.6],open:0,brow:.5,eyes:1.55,rx:-.04},t);
+  X.goma.pose({x:-1.72-sh,z:1.8,ry:.25,lh:[.62,1.15+.04*sin(t*9),.3],rh:[-.32,1.0,.42],open:.55,brow:.55,eyes:1.75},t+1.4);return p}},
+{id:'p3',t:1.35,v:{chase:true,sky:'#ffc98f',fog:'#ffe3ba'},f(t,v){hide();const p=POSE.persigue(t),w=t*13;
+  Object.assign(p,{root:[.1,0,-1.5],lh:[1.05,2.35+.15*sin(w*.5),1.35],le:[1.3,1.55,.5],cam:[.35+.04*sin(t*23),1.75+.04*sin(t*31),10.4],tgt:[0,2.65,0]});
+  const run=(x,o,q)=>{const s=sin(w+o),c=cos(w+o);return Object.assign({x,z:2.0,y:.1+.16*abs(c),rx:.16,rz:.06*s,lf:[.2,.06+max(0,c)*.35,s*.5],rf:[-.2,.06+max(0,-c)*.35,-s*.5],eyes:1.6,brow:.55,open:.85+.15*sin(t*17)},q)};
+  const L=run(-1.12,0,{lh:[.42,1.95,.2],rh:[-.42,1.95,.2]});L.lh=[.34,2.45,.12];L.rh=[-.34,2.45,.12];L.open=.7;X.lapiz.pose(L,t);
+  X.goma.pose(run(1.05,1.7,{lh:[.78,1.65+.12*sin(w),.1],rh:[-.78,1.65-.12*sin(w),.1]}),t+1);
+  v.mugAt=[-1.12,2.86+L.y,2.12,.1*sin(w),-.4,.12*sin(w)];
+  const c=t%2.6;v.z=c>1.62&&c<2.3?min(1,(c-1.62)*12)*(1-smooth(2.15,2.3,c)):0;return p}},
+{id:'p4',t:3.2,v:{},f(t,v){hide();const c=t%7,s=smooth(3.9,4.6,c)*(1-smooth(5.9,6.6,c)),b=smooth(.3,.9,c)*(1-smooth(1.7,2.2,c)),ch=smooth(1.8,2.1,c)*(1-smooth(3.5,3.8,c)),p=POSE.sermon(0);v.mugAt=null;v.snack=true;
+  Object.assign(p,{root:[-.15,0,-.3],rot:[0,.05,0],bob:[sin(t*1.8)*.02],hr:[.12-.24*s,.06,.04*sin(t)],lh:[.98-.44*s,1.8+.98*s,.85+.45*s],le:[1.1+.25*s,1.4,.35],mug:[-.75*s,-.2,.5*s],
+    rh:[-1.05+.53*b,1.95+.76*b,.95+.41*b],re:[-1.2,1.4,.35],look:[.1*sin(t*.9),-.5+.15*s],lid:[.2+.3*ch],brow:[.5],open:[.75*b*(1-smooth(1.15,1.35,c))+.16*ch*(.5+.5*sin(t*13))],sm:[1],cam:[.5,2.8,10],tgt:[.1,2.75,0]});
+  const sit=(x,o,q)=>Object.assign({x,z:2.0,y:-.3,rz:.05*sin(t*1.3+o),lh:[.3,.72,.6],rh:[-.3,.72,.6],lf:[.32,.42,.75],rf:[-.32,.42,.75],book:1,hurt:1,brow:.45,eyes:1.05},q);
+  X.lapiz.pose(sit(-1.35,0,{ry:.25,open:.15+.45*abs(sin(t*6))}),t);X.goma.pose(sit(1.35,2,{ry:-.2,open:.1}),t+2);return p}}];
+
+/* ---------- dibujado: un solo motor, cuatro lienzos ---------- */
+let MW=2,MH=2;
+const paint=(p,dt)=>{const v=p.v;if(!p.rt)return;v.t=p.t;v.noBook=p.id==='p2';v.sky=v.sky||'#a5e3f0';v.fog=v.fog||'#c9f0ee';v.fit=max(1,1.02/v.aspect);E.time.value=p.t;
+  E.apply(p.f(p.t,v),dt,v);E.draw(p.rt,p.w,p.h);p.g.drawImage(R.domElement,0,MH-p.h,p.w,p.h,0,0,p.w,p.h);
+  if(p.id==='p3')$('zas').style.scale=paused?1:v.z};
+PAGE.forEach(p=>{p.el=$(p.id);p.c=document.createElement('canvas');p.el.prepend(p.c);p.g=p.c.getContext('2d');p.on=true;p.acc=0});
+const size=()=>{const d=min(devicePixelRatio||1,2);
+  for(const p of PAGE){p.w=max(2,p.el.clientWidth*d|0);p.h=max(2,p.el.clientHeight*d|0);p.c.width=p.w;p.c.height=p.h;p.v.aspect=p.w/p.h;p.rt?.dispose();p.rt=E.target(p.w,p.h)}
+  MW=max(...PAGE.map(p=>p.w));MH=max(...PAGE.map(p=>p.h));R.setPixelRatio(1);R.setSize(MW,MH,false);PAGE.forEach(p=>paint(p,0))};
+let to=0,lw=0;const ro=new ResizeObserver(()=>{const w=$('page').clientWidth;if(w===lw)return;clearTimeout(to);to=setTimeout(()=>{lw=w;size()},lw?120:0)});ro.observe($('page'));
+const io=new IntersectionObserver(l=>l.forEach(e=>{PAGE.find(p=>p.el===e.target).on=e.isIntersecting}));PAGE.forEach(p=>io.observe(p.el));
+let last=0;
+/* cada fotograma se dibuja solo la viñeta que más lo necesita, a unas 15 poses por segundo */
+const frame=n=>{requestAnimationFrame(frame);const dt=min(.05,(n-last)/1000||0);last=n;if(paused)return;
+  let b=null;for(const p of PAGE)if(p.on){p.acc+=dt;if(p.acc>=1/15&&(!b||p.acc>b.acc))b=p}
+  if(b){b.t+=b.acc;const a=b.acc;b.acc=0;paint(b,a)}};
+const lab=()=>{$('pause').textContent=paused?'Animar':'Pausa'};lab();
+$('pause').onclick=()=>{paused=!paused;lab();if(paused)paint(PAGE[2],0)};
+requestAnimationFrame(frame);
+};
+start();
+}
+</script>
+</body>
+</html>
