@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>The Walking Gabriel: vídeo</title>
 <style>body{margin:0;background:#222}canvas{height:100vh}</style></head><body><canvas id="c"></canvas>
-<script src="node_modules/three/build/three.min.js"></script><script src="../gabriel.js"></script><script src="../elenco.js"></script>
+<script src="node_modules/three/build/three.min.js"></script><script src="../gabriel.js"></script><script src="../elenco.js"></script><script src="../isabel.js"></script><script src="cap2.js"></script>
 <script>
 /* video.preparar(plan,ancho,alto) y video.pintar(fotograma). Cada fotograma se calcula solo, así se puede repartir el trabajo. */
 window.video=(()=>{
 const {sin,cos,abs,max,min,PI,exp}=Math,S={style:'adv',head:1.08,eyes:1.08,smile:1.05,sweat:.6},X={};
 let R,E,P,W,H,rt,g,POSE,smooth;const v={};
 const preparar=(plan,w,h)=>{P=plan;W=w;H=h;R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);
-  E=Gabriel(R,S);Elenco(E,X);E.build();({POSE,smooth}=E);rt=E.target(W,H);const c=document.getElementById('c');c.width=W;c.height=H;g=c.getContext('2d')};
+  E=Gabriel(R,S);Elenco(E,X);Isabel(E,X);E.build();({POSE,smooth}=E);rt=E.target(W,H);Object.assign(PL,Cap2({E,X,v,P,fuera,atrezo,lerp,smooth,POSE,txt:(...a)=>txt(...a),pop:k=>pop(k),W,H,g:()=>g}));const c=document.getElementById('c');c.width=W;c.height=H;g=c.getContext('2d')};
 const lerp=(a,b,k)=>a+(b-a)*k;
 /* planos: q = segundos dentro del plano, d = duración, m(quien) = apertura de boca */
 const PL={
@@ -48,15 +48,16 @@ const txt=(s,x,y,sz,fill,lw,rot=0,sc=1,sh)=>{g.save();g.translate(x*W,y*H);g.rot
 const partir=(s,sz)=>{g.font=`${sz*W}px Bangers`;const o=[''];for(const w of s.split(' ')){const n=(o[o.length-1]+' '+w).trim();if(g.measureText(n).width>.8*W)o.push(w);else o[o.length-1]=n}
   if(o.length===2&&g.measureText(o[1]).width<g.measureText(o[0]).width*.45){const a=s.split(' ');let b=null;for(let i=1;i<a.length;i++){const x=[a.slice(0,i).join(' '),a.slice(i).join(' ')],m=max(...x.map(y=>g.measureText(y).width));if(!b||m<b[0])b=[m,x]}return b[1]}return o};
 const pop=k=>k<=0?0:1+exp(-k*9)*sin(k*20)*.35-exp(-k*16);
-const COL={gabriel:'#ffd84a',lapiz:'#ffb35c',goma:'#ffb3d1'};
+const COL={gabriel:'#ffd84a',lapiz:'#ffb35c',goma:'#ffb3d1',isabel:'#ff8fd0'};
 const pintar=f=>{const t=f/P.fps,s=P.planos.filter(p=>p.t<=t+1e-6).pop(),q=t-s.t;
-  Object.assign(v,{cur:null,t,aspect:W/H,fit:1,run:t*9.5,chase:0,noBook:0,snack:0,mugAt:null,sky:'#a5e3f0',fog:'#c9f0ee'});X.lapiz.g.visible=X.goma.g.visible=s.n!=='titulo';
+  Object.assign(v,{cur:null,t,aspect:W/H,fit:1,run:t*9.5,chase:0,noBook:0,snack:0,mugAt:null,sky:'#a5e3f0',fog:'#c9f0ee'});X.lapiz.g.visible=X.goma.g.visible=s.n!=='titulo'&&!s.n.startsWith('isa_');X.isa.g.visible=false;
   const m=k=>{const l=P.frases.find(l=>l.quien===k&&t>=l.t-1e-6&&t<l.t+l.d);return l?P.boca[l.id][min(P.boca[l.id].length-1,Math.round((t-l.t)*P.fps))]:0};
   E.time.value=t;E.apply(PL[s.n](q,s.d,m),0,v);E.draw(rt,W,H);g.drawImage(R.domElement,0,0,W,H);
   if(v.chase){g.save();g.globalAlpha=.8;g.fillStyle='#fff';const k=Math.floor(t*12);for(let i=0;i<46;i++){const r=abs(sin(i*127.1+k*31.7)*43758.5)%1,a=i/46*PI*2+r*.1,b=.003+.012*r,o=W*(.62+.25*r),z=H;g.beginPath();g.moveTo(W/2+cos(a)*o,H*.47+sin(a)*o*1.35);g.lineTo(W/2+cos(a-b)*z,H*.47+sin(a-b)*z);g.lineTo(W/2+cos(a+b)*z,H*.47+sin(a+b)*z);g.fill()}g.restore()}
+  PL[s.n].encima?.(q,s.d);
   if(s.n==='titulo'){txt('The Walking',.5,.15,.125,'#fffdf4',.022,-.05,pop(q-.1),'#b46fc9');txt('Gabriel',.5,.235,.225,'#ffd84a',.03,-.05,pop(q-.35),'#e0433a')}
   if(s.n==='final'){txt('Continuará…',.5,.2,.15,'#ffd84a',.026,-.04,pop(q-2.0),'#e0433a')}
-  const z=t-P.zas;if(z>=0&&z<.62){if(z<.09){g.fillStyle=`rgba(255,255,255,${.85-z*8})`;g.fillRect(0,0,W,H)}txt('¡ZAS!',.5,.36,.4,'#ffd84a',.045,-.16,pop(z+.05)*1.0,'#e0433a')}
+  const z=t-P.zas;if(z>=0&&z<.62){if(!P.fallo&&z<.09){g.fillStyle=`rgba(255,255,255,${.85-z*8})`;g.fillRect(0,0,W,H)}txt(P.fallo||'¡ZAS!',.5,P.fallo?.7:.36,.4,'#ffd84a',.045,-.16,pop(z+.05)*(P.fallo?.72:1),'#e0433a')}
   const l=P.frases.find(l=>t>=l.t-.05&&t<min(l.t+l.d+.3,s.t+s.d));if(l){const L=partir(l.texto,.088);L.forEach((x,i)=>txt(x,.5,.125+(i-(L.length-1)/2)*.052,.088,COL[l.quien],.022,0,min(1,pop(t-l.t+.09))))}
 };
 return{preparar,pintar}})();

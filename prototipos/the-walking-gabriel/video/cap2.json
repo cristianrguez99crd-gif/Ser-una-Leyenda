@@ -1,0 +1,12 @@
+[
+ {"id":"i1","quien":"isabel","texto":"Apartad, que llego yo."},
+ {"id":"g1","quien":"gabriel","texto":"¿Por qué flotas?"},
+ {"id":"i2","quien":"isabel","texto":"La gravedad es para gente normal."},
+ {"id":"l1","quien":"lapiz","texto":"¡Que viene la Mono!"},
+ {"id":"i3","quien":"isabel","texto":"¿Mono? Monísima.","voz":"¿Mono?|Monísima."},
+ {"id":"g2","quien":"gabriel","texto":"¡Baja ahora mismo!"},
+ {"id":"i4","quien":"isabel","texto":"Ay, qué pereza correr."},
+ {"id":"i5","quien":"isabel","texto":"¿Mortadela? Qué vulgar.","voz":"¿Mortadela?|Qué vulgar."},
+ {"id":"g3","quien":"gabriel","texto":"¡Mi bocadillo!"},
+ {"id":"i6","quien":"isabel","texto":"De nada."}
+]
