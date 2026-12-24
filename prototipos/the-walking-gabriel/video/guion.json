@@ -1,0 +1,10 @@
+[
+ {"id":"g1","quien":"gabriel","texto":"Qué paz. Qué silencio."},
+ {"id":"l1","quien":"lapiz","texto":"Solo un sorbito…"},
+ {"id":"g2","quien":"gabriel","texto":"¿Eso que bebes… es MI taza?","voz":"¿Eso que bebes?|¿Es mi taza?"},
+ {"id":"o1","quien":"goma","texto":"No te gires. No te gires."},
+ {"id":"g3","quien":"gabriel","texto":"¡Kant no corría, pero yo sí!"},
+ {"id":"l2","quien":"lapiz","texto":"¡Era descafeinado!"},
+ {"id":"g4","quien":"gabriel","texto":"Tema siete. En voz alta."},
+ {"id":"o2","quien":"goma","texto":"Prefería el librazo."}
+]

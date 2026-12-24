@@ -5,3 +5,13 @@ Cómic animado en 3D (three.js desde CDN). Abre los archivos en un navegador con
 - `comic.html`: capítulo 1, "La taza", cuatro viñetas animadas. Cada viñeta es un objeto de `PAGE`; los bocadillos van en el HTML.
 - `personaje.html`: visor de Don Gabriel con cinco estilos (el elegido es "Aventura"), cinco escenas y ajustes.
 - `gabriel.js`: motor común. Materiales en `mat()`, posturas en `POSE`, mundo en `meadow()`.
+- `elenco.js`: alumnos (lápiz y goma) y atrezo, compartidos por el cómic y el vídeo.
+
+## Vídeo vertical (`video/`)
+
+Necesita Node con Playwright, Python con `numpy` y `piper-tts`, y ffmpeg.
+
+1. `npm install`
+2. Descargar en `voces/` los modelos `es_ES-davefx-medium` y `es_ES-sharvard-medium` (`.onnx` y `.onnx.json`) de huggingface.co/rhasspy/piper-voices.
+3. `python3 audio.py piper`: genera voces, efectos, tiempos y apertura de boca a partir de `guion.json`.
+4. Borrar `salida/f` si existe y ejecutar `node render.js 1080 3`. El resultado queda en `salida/reel.mp4`.
